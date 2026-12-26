@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year 2027! 🎆✨</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      background: radial-gradient(ellipse at bottom, #101d3b 0%, #050814 100%);
+      font-family: 'Poppins', sans-serif;
+      color: #ffffff;
+      position: relative;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    /* Main Center UI */
+    .container {
+      position: relative;
+      z-index: 5;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      pointer-events: none;
+    }
+
+    .subtitle {
+      font-size: clamp(0.95rem, 2.2vw, 1.3rem);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #ffd166;
+      margin-bottom: 10px;
+      text-shadow: 0 0 12px rgba(255, 209, 102, 0.6);
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.8rem, 7.5vw, 6rem);
+      font-weight: 900;
+      background: linear-gradient(to right, #fff3b0, #ffd166, #ff9f1c, #fff3b0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(255, 180, 40, 0.45));
+      margin-bottom: 28px;
+      line-height: 1.1;
+    }
+
+    /* Countdown Boxes */
+    .countdown {
+      display: flex;
+      gap: clamp(10px, 2.5vw, 24px);
+      margin-bottom: 30px;
+    }
+
+    .time-box {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 16px;
+      padding: clamp(14px, 2.5vw, 24px) clamp(16px, 3vw, 32px);
+      min-width: clamp(75px, 15vw, 125px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .time-box span {
+      display: block;
+      font-size: clamp(1.8rem, 4.5vw, 3.4rem);
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+    }
+
+    .time-box small {
+      font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #ffd166;
+    }
+
+    .hint {
+      font-size: clamp(0.85rem, 1.8vw, 1rem);
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 20px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 209, 102, 0.25);
+    }
+
+    /* Interactive Controls */
+    .controls {
+      pointer-events: auto;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      background: linear-gradient(135deg, #ff9f1c, #e63946);
+      color: #fff;
+      border: 2px solid #ffd166;
+      padding: 11px 22px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(230, 57, 70, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.06);
+      box-shadow: 0 6px 25px rgba(255, 209, 102, 0.65);
+    }
+
+    button.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      box-shadow: none;
+    }
+
+    button.music-active {
+      background: linear-gradient(135deg, #06d6a0, #118ab2);
+      border-color: #ffffff;
+    }
+
+    /* City Skyline Silhouette at Bottom */
+    .skyline {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 110px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Bottom Corner Credit */
+    .footer-credit {
+      position: absolute;
+      bottom: 14px;
+      right: 18px;
+      background: rgba(5, 8, 20, 0.75);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      padding: 7px 15px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #ffd166;
+      z-index: 10;
+      pointer-events: none;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="fireworksCanvas"></canvas>
+
+  <div class="container">
+    <div class="subtitle" id="statusText">Counting Down To</div>
+    <h1 id="mainTitle">NEW YEAR 2027</h1>
+
+    <div class="countdown" id="countdownBox">
+      <div class="time-box">
+        <span id="days">00</span>
+        <small>Days</small>
+      </div>
+      <div class="time-box">
+        <span id="hours">00</span>
+        <small>Hours</small>
+      </div>
+      <div class="time-box">
+        <span id="minutes">00</span>
+        <small>Minutes</small>
+      </div>
+      <div class="time-box">
+        <span id="seconds">00</span>
+        <small>Seconds</small>
+      </div>
+    </div>
+
+    <p class="hint">✨ Tap to launch • <b>Press & Hold</b> anywhere to charge a MEGA firecracker! ✨</p>
+
+    <div class="controls">
+      <button id="celebrateBtn" onclick="toggleGrandFinale()">🎆 Celebrate Now!</button>
+      <button class="secondary" onclick="launchWave()">🚀 Launch Barrage</button>
+      <button class="secondary" id="musicBtn" onclick="toggleMusic()">🎵 Play Music</button>
+    </div>
+  </div>
+
+  <!-- City Skyline SVG -->
+  <svg class="skyline" viewBox="0 0 1200 120" preserveAspectRatio="none">
+    <path d="M0,120 L0,70 L40,70 L40,45 L75,45 L75,80 L110,80 L110,30 L155,30 L155,65 L190,65 L190,50 L235,50 L235,85 L270,85 L270,20 L315,20 L315,75 L350,75 L350,40 L400,40 L400,60 L445,60 L445,25 L490,25 L490,80 L530,80 L530,48 L580,48 L580,70 L620,70 L620,15 L665,15 L665,65 L710,65 L710,38 L760,38 L760,78 L800,78 L800,32 L850,32 L850,68 L895,68 L895,45 L945,45 L945,82 L990,82 L990,22 L1040,22 L1040,60 L1085,60 L1085,42 L1140,42 L1140,72 L1200,72 L1200,120 Z" fill="#03050c"/>
+  </svg>
+
+  <!-- Corner Signature -->
+  <div class="footer-credit">Made with ❤️ by Tanishk Sharma | 13yo Coder</div>
+
+  <script>
+    const canvas = document.getElementById('fireworksCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    // ==========================================
+    // WEB AUDIO ENGINE (Music + Firework Sounds)
+    // ==========================================
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let melodyTimer = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Play realistic firework explosion boom
+    function playExplosionSound(isMega = false) {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const duration = isMega ? 1.6 : 0.7;
+
+      // White noise burst for crackle & boom
+      const bufferSize = audioCtx.sampleRate * duration;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * (isMega ? 0.45 : 0.18)));
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(isMega ? 550 : 750, now);
+      filter.frequency.exponentialRampToValueAtTime(isMega ? 60 : 110, now + duration);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(isMega ? 0.55 : 0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+    }
+
+    // Festive New Year Melody ("Auld Lang Syne" + Sparkle Chimes)
+    const melodyNotes = [
+      { f: 261.63, d: 0.4 }, // C4
+      { f: 349.23, d: 0.6 }, // F4
+      { f: 349.23, d: 0.3 }, // F4
+      { f: 349.23, d: 0.4 }, // F4
+      { f: 440.00, d: 0.4 }, // A4
+      { f: 392.00, d: 0.6 }, // G4
+      { f: 349.23, d: 0.3 }, // F4
+      { f: 392.00, d: 0.4 }, // G4
+      { f: 440.00, d: 0.4 }, // A4
+      { f: 349.23, d: 0.6 }, // F4
+      { f: 349.23, d: 0.3 }, // F4
+      { f: 440.00, d: 0.4 }, // A4
+      { f: 523.25, d: 0.4 }, // C5
+      { f: 587.33, d: 1.0 }, // D5
+      { f: 587.33, d: 0.4 }, // D5
+      { f: 523.25, d: 0.6 }, // C5
+      { f: 440.00, d: 0.3 }, // A4
+      { f: 440.00, d: 0.4 }, // A4
+      { f: 349.23, d: 0.4 }, // F4
+      { f: 392.00, d: 0.6 }, // G4
+      { f: 349.23, d: 0.3 }, // F4
+      { f: 392.00, d: 0.4 }, // G4
+      { f: 440.00, d: 0.4 }, // A4
+      { f: 349.23, d: 0.6 }, // F4
+      { f: 293.66, d: 0.3 }, // D4
+      { f: 293.66, d: 0.4 }, // D4
+      { f: 261.63, d: 0.4 }, // C4
+      { f: 349.23, d: 1.1 }  // F4
+    ];
+
+    let noteIndex = 0;
+
+    function playNextNote() {
+      if (!isMusicPlaying) return;
+      initAudio();
+
+      const note = melodyNotes[noteIndex];
+      const now = audioCtx.currentTime;
+
+      // Main warm chime tone
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(note.f, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + note.d * 1.15);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + note.d * 1.2);
+
+      // Soft high octave sparkle
+      const shimmer = audioCtx.createOscillator();
+      const shimmerGain = audioCtx.createGain();
+      shimmer.type = 'sine';
+      shimmer.frequency.setValueAtTime(note.f * 2, now);
+      shimmerGain.gain.setValueAtTime(0.035, now);
+      shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + note.d);
+      shimmer.connect(shimmerGain);
+      shimmerGain.connect(audioCtx.destination);
+      shimmer.start(now);
+      shimmer.stop(now + note.d);
+
+      noteIndex = (noteIndex + 1) % melodyNotes.length;
+      melodyTimer = setTimeout(playNextNote, note.d * 1000);
+    }
+
+    function toggleMusic() {
+      initAudio();
+      const btn = document.getElementById('musicBtn');
+      isMusicPlaying = !isMusicPlaying;
+
+      if (isMusicPlaying) {
+        btn.textContent = '⏸ Pause Music';
+        btn.classList.add('music-active');
+        playNextNote();
+      } else {
+        btn.textContent = '🎵 Play Music';
+        btn.classList.remove('music-active');
+        clearTimeout(melodyTimer);
+      }
+    }
+
+    // ==========================================
+    // STARS, FIREWORKS & MEGA HOLD CHARGER
+    // ==========================================
+    const stars = Array.from({ length: 150 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * (height * 0.8),
+      size: Math.random() * 2 + 0.5,
+      alpha: Math.random(),
+      speed: Math.random() * 0.02 + 0.005
+    }));
+
+    const fireworks = [];
+    const particles = [];
+    const colors = ['#ffdf5d', '#ff3b3b', '#00f5d4', '#ff70a6', '#9b5de5', '#00bbf9', '#fee440', '#ff9f1c'];
+
+    // Hold-to-charge state
+    let isHolding = false;
+    let holdStartTime = 0;
+    let holdX = 0;
+    let holdY = 0;
+
+    class Firework {
+      constructor(startX, startY, targetX, targetY, power = 1) {
+        this.x = startX;
+        this.y = startY;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.power = power; // 1 = normal, > 1.3 = MEGA firecracker
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+        const angle = Math.atan2(targetY - startY, targetX - startX);
+        const speed = power > 1.3 ? 13 : 11;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.trail = [];
+      }
+
+      update(index) {
+        this.trail.push({ x: this.x, y: this.y });
+        if (this.trail.length > (this.power > 1.3 ? 12 : 6)) this.trail.shift();
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        const dist = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+        if (dist < 16 || this.y <= this.targetY) {
+          if (this.power > 1.3) {
+            explodeMega(this.targetX, this.targetY, this.power);
+          } else {
+            explode(this.targetX, this.targetY, this.color);
+          }
+          fireworks.splice(index, 1);
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = this.power > 1.3 ? '#ffd166' : this.color;
+        ctx.lineWidth = this.power > 1.3 ? 5 : 3;
+        if (this.power > 1.3) {
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = '#ff9f1c';
+        }
+        if (this.trail.length > 0) {
+          ctx.moveTo(this.trail[0].x, this.trail[0].y);
+          ctx.lineTo(this.x, this.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    class Particle {
+      constructor(x, y, color, speedMultiplier = 1, size = 2.5, decayRate = 0.014) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (Math.random() * 6 + 1.5) * speedMultiplier;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.friction = 0.96;
+        this.gravity = 0.08;
+        this.alpha = 1;
+        this.size = size;
+        this.decay = Math.random() * 0.01 + decayRate;
+      }
+
+      update(index) {
+        this.vx *= this.friction;
+        this.vy *= this.friction;
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+
+        if (this.alpha <= 0) {
+          particles.splice(index, 1);
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = this.color;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Standard Firework Burst
+    function explode(x, y, color) {
+      playExplosionSound(false);
+      for (let i = 0; i < 65; i++) {
+        particles.push(new Particle(x, y, color));
+      }
+    }
+
+    // HUGE Multi-Ring Mega Firecracker Explosion!
+    function explodeMega(x, y, power) {
+      playExplosionSound(true);
+      const scale = Math.min(power, 2.8);
+      const color1 = colors[Math.floor(Math.random() * colors.length)];
+      const color2 = colors[Math.floor(Math.random() * colors.length)];
+      const color3 = '#ffffff';
+
+      // Outer giant colorful ring
+      const outerCount = Math.floor(130 * scale);
+      for (let i = 0; i < outerCount; i++) {
+        const c = i % 2 === 0 ? color1 : color2;
+        particles.push(new Particle(x, y, c, 1.65 * (scale * 0.75), 3.6, 0.009));
+      }
+
+      // Inner bright core ring
+      const innerCount = Math.floor(70 * scale);
+      for (let i = 0; i < innerCount; i++) {
+        particles.push(new Particle(x, y, '#ffd166', 0.9 * (scale * 0.75), 3.0, 0.011));
+      }
+
+      // Glittering white spark center
+      for (let i = 0; i < 45; i++) {
+        particles.push(new Particle(x, y, color3, 0.45, 2.2, 0.015));
+      }
+    }
+
+    function launchFirework(targetX, targetY, power = 1) {
+      const startX = width * (0.2 + Math.random() * 0.6);
+      fireworks.push(new Firework(startX, height, targetX, targetY, power));
+    }
+
+    function launchWave() {
+      initAudio();
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          launchFirework(
+            width * (0.15 + Math.random() * 0.7),
+            height * (0.12 + Math.random() * 0.4),
+            i === 5 ? 2.0 : 1
+          );
+        }, i * 180);
+      }
+    }
+
+    // Pointer Press, Hold & Release Events
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.tagName === 'BUTTON') return;
+      initAudio();
+      isHolding = true;
+      holdStartTime = performance.now();
+      holdX = e.clientX;
+      holdY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (isHolding) {
+        holdX = e.clientX;
+        holdY = e.clientY;
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!isHolding) return;
+      isHolding = false;
+
+      const heldSeconds = (performance.now() - holdStartTime) / 1000;
+      // Quick tap launches normal firework; holding > 0.35s launches a charged MEGA firecracker!
+      const power = heldSeconds > 0.35 ? Math.min(1.4 + heldSeconds * 0.85, 2.8) : 1;
+      launchFirework(holdX, holdY, power);
+    });
+
+    // Animation Loop
+    let finaleMode = false;
+    function animate() {
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.22)';
+      ctx.fillRect(0, 0, width, height);
+
+      // Draw Stars
+      stars.forEach(star => {
+        star.alpha += star.speed;
+        if (star.alpha > 1 || star.alpha < 0.2) star.speed *= -1;
+        ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+        ctx.fillRect(star.x, star.y, star.size, star.size);
+      });
+
+      // Draw Charging Ring while user holds down
+      if (isHolding) {
+        const heldSeconds = (performance.now() - holdStartTime) / 1000;
+        const chargeProgress = Math.min(heldSeconds / 1.8, 1);
+        const radius = 18 + chargeProgress * 45;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(holdX, holdY, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = chargeProgress > 0.25 ? '#ffd166' : 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 3 + chargeProgress * 3;
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = '#ff9f1c';
+        ctx.stroke();
+
+        // Inner glowing core
+        ctx.beginPath();
+        ctx.arc(holdX, holdY, 5 + chargeProgress * 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Automatic Background Fireworks
+      const spawnChance = finaleMode ? 0.14 : 0.03;
+      if (Math.random() < spawnChance) {
+        launchFirework(
+          width * (0.1 + Math.random() * 0.8),
+          height * (0.1 + Math.random() * 0.45),
+          1
+        );
+      }
+
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        fireworks[i].update(i);
+        if (fireworks[i]) fireworks[i].draw();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update(i);
+        if (particles[i]) particles[i].draw();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // Live Countdown to January 1, 2027
+    const targetDate = new Date('January 1, 2027 00:00:00').getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        triggerMidnightCelebration();
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById('days').textContent = String(d).padStart(2, '0');
+      document.getElementById('hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+    }
+
+    function triggerMidnightCelebration() {
+      finaleMode = true;
+      document.getElementById('statusText').textContent = '✨ Welcome To ✨';
+      document.getElementById('mainTitle').textContent = 'HAPPY NEW YEAR 2027!';
+      document.getElementById('countdownBox').style.display = 'none';
+      document.getElementById('celebrateBtn').textContent = '⏸ Back to Countdown';
+      launchWave();
+    }
+
+    function toggleGrandFinale() {
+      initAudio();
+      finaleMode = !finaleMode;
+      const btn = document.getElementById('celebrateBtn');
+      const box = document.getElementById('countdownBox');
+
+      if (finaleMode) {
+        document.getElementById('statusText').textContent = '✨ Welcome To ✨';
+        document.getElementById('mainTitle').textContent = 'HAPPY NEW YEAR 2027!';
+        box.style.display = 'none';
+        btn.textContent = '⏸ Back to Countdown';
+        launchWave();
+      } else {
+        document.getElementById('statusText').textContent = 'Counting Down To';
+        document.getElementById('mainTitle').textContent = 'NEW YEAR 2027';
+        box.style.display = 'flex';
+        btn.textContent = '🎆 Celebrate Now!';
+      }
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+  </script>
+</body>
+</html>
